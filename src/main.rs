@@ -104,6 +104,16 @@ fn print_help() {
     println!("        fix             enable fan_control in thinkpad_acpi");
 }
 
+fn cpu_temp() -> Option<i32> {
+    let content = fs::read_to_string("/proc/acpi/ibm/thermal").ok()?;
+    let temp = content
+        .split_whitespace()
+        .nth(1)?
+        .parse::<i32>()
+        .ok()?;
+    (temp > -128).then_some(temp)
+}
+
 fn fan_status() {
     let content = fs::read_to_string("/proc/acpi/ibm/fan")
         .expect("Failed to read /proc/acpi/ibm/fan");
@@ -115,6 +125,11 @@ fn fan_status() {
         {
             println!("{}", line);
         }
+    }
+
+    match cpu_temp() {
+        Some(temp) => println!("temp:\t\t{}°C", temp),
+        None => println!("temp:\t\tN/A"),
     }
 }
 
